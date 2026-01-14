@@ -1,0 +1,524 @@
+openapi: 3.1.0
+info:
+  title: QuizBuilder Pro API
+  version: 0.1.0
+  description: |
+    AI-augmented quiz creation platform with Time Travel undo capabilities.
+
+    This API follows a Command Pattern for state modifications, ensuring all
+    changes are logged in an audit trail for rollback functionality.
+  contact:
+    name: QuizBuilder Pro Team
+
+servers:
+  - url: http://localhost:8000
+    description: Local development server
+
+paths:
+  /health:
+    get:
+      summary: Health check endpoint
+      description: Returns the health status of the API service
+      operationId: healthCheck
+      tags:
+        - System
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+
+  /quizzes:
+    post:
+      summary: Create a new quiz
+      description: Creates a new quiz with a title and optional theme
+      operationId: createQuiz
+      tags:
+        - Quizzes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateQuizRequest'
+      responses:
+        '201':
+          description: Quiz created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Quiz'
+        '400':
+          description: Invalid request data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    get:
+      summary: List all quizzes
+      description: Returns a list of all quizzes in the system
+      operationId: listQuizzes
+      tags:
+        - Quizzes
+      responses:
+        '200':
+          description: List of quizzes
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  quizzes:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/QuizSummary'
+
+  /quizzes/{quiz_id}:
+    get:
+      summary: Get quiz by ID
+      description: Returns the full quiz including all questions and answers
+      operationId: getQuiz
+      tags:
+        - Quizzes
+      parameters:
+        - name: quiz_id
+          in: path
+          required: true
+          description: UUID of the quiz
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Quiz found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Quiz'
+        '404':
+          description: Quiz not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    delete:
+      summary: Delete quiz
+      description: Permanently deletes a quiz and all its questions
+      operationId: deleteQuiz
+      tags:
+        - Quizzes
+      parameters:
+        - name: quiz_id
+          in: path
+          required: true
+          description: UUID of the quiz
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Quiz deleted successfully
+        '404':
+          description: Quiz not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /quizzes/{quiz_id}/cmd:
+    post:
+      summary: Execute command on quiz
+      description: |
+        Command Pattern endpoint for all quiz modifications.
+        All commands are logged in the audit trail for Time Travel functionality.
+      operationId: executeCommand
+      tags:
+        - Quizzes
+      parameters:
+        - name: quiz_id
+          in: path
+          required: true
+          description: UUID of the quiz
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Command'
+            examples:
+              updateTitle:
+                summary: Update quiz title
+                value:
+                  action: update_title
+                  payload:
+                    title: "Updated Quiz Title"
+              addQuestion:
+                summary: Add a new question
+                value:
+                  action: add_question
+                  payload:
+                    text: "What is the capital of France?"
+                    answers:
+                      - text: "London"
+                        is_correct: false
+                      - text: "Paris"
+                        is_correct: true
+                      - text: "Berlin"
+                        is_correct: false
+                      - text: "Madrid"
+                        is_correct: false
+              updateQuestion:
+                summary: Update existing question
+                value:
+                  action: update_question
+                  payload:
+                    question_id: "123e4567-e89b-12d3-a456-426614174000"
+                    text: "What is the capital of Germany?"
+              deleteQuestion:
+                summary: Delete a question
+                value:
+                  action: delete_question
+                  payload:
+                    question_id: "123e4567-e89b-12d3-a456-426614174000"
+      responses:
+        '200':
+          description: Command executed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandResponse'
+        '400':
+          description: Invalid command
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Quiz not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /quizzes/{quiz_id}/history:
+    get:
+      summary: Get audit history
+      description: Returns the complete audit log for Time Travel functionality
+      operationId: getQuizHistory
+      tags:
+        - Time Travel
+      parameters:
+        - name: quiz_id
+          in: path
+          required: true
+          description: UUID of the quiz
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Audit history retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  events:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AuditEvent'
+        '404':
+          description: Quiz not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /quizzes/{quiz_id}/rollback:
+    post:
+      summary: Rollback to a previous state
+      description: |
+        Time Travel: Restores the quiz to the state after a specific audit event.
+        The audit log is preserved for debugging.
+      operationId: rollbackQuiz
+      tags:
+        - Time Travel
+      parameters:
+        - name: quiz_id
+          in: path
+          required: true
+          description: UUID of the quiz
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - event_id
+              properties:
+                event_id:
+                  type: string
+                  format: uuid
+                  description: The audit event ID to rollback to
+      responses:
+        '200':
+          description: Rollback successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Quiz'
+        '404':
+          description: Quiz or event not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    HealthResponse:
+      type: object
+      required:
+        - status
+        - version
+      properties:
+        status:
+          type: string
+          enum: [ok, degraded]
+          example: ok
+        version:
+          type: string
+          example: "0.1.0"
+        timestamp:
+          type: string
+          format: date-time
+
+    Quiz:
+      type: object
+      required:
+        - id
+        - title
+        - created_at
+        - updated_at
+        - questions
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+          example: "Geography 101"
+        theme:
+          type: string
+          default: "default"
+          example: "dark"
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Question'
+          default: []
+
+    QuizSummary:
+      type: object
+      required:
+        - id
+        - title
+        - created_at
+        - question_count
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        question_count:
+          type: integer
+          minimum: 0
+
+    Question:
+      type: object
+      required:
+        - id
+        - text
+        - answers
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "223e4567-e89b-12d3-a456-426614174001"
+        text:
+          type: string
+          minLength: 1
+          maxLength: 500
+          example: "What is the capital of France?"
+        explanation:
+          type: string
+          maxLength: 1000
+          description: Optional explanation for the correct answer
+        answers:
+          type: array
+          minItems: 2
+          maxItems: 10
+          items:
+            $ref: '#/components/schemas/Answer'
+
+    Answer:
+      type: object
+      required:
+        - id
+        - text
+        - is_correct
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "323e4567-e89b-12d3-a456-426614174002"
+        text:
+          type: string
+          minLength: 1
+          maxLength: 200
+          example: "Paris"
+        is_correct:
+          type: boolean
+          example: true
+
+    CreateQuizRequest:
+      type: object
+      required:
+        - title
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+          example: "World History Quiz"
+        theme:
+          type: string
+          default: "default"
+          example: "light"
+
+    Command:
+      type: object
+      required:
+        - action
+        - payload
+      properties:
+        action:
+          type: string
+          enum:
+            - update_title
+            - update_theme
+            - add_question
+            - update_question
+            - delete_question
+            - reorder_questions
+          description: The command action to execute
+        payload:
+          type: object
+          description: Action-specific data (structure varies by action)
+          additionalProperties: true
+
+    CommandResponse:
+      type: object
+      required:
+        - success
+        - quiz
+        - event_id
+      properties:
+        success:
+          type: boolean
+          example: true
+        quiz:
+          $ref: '#/components/schemas/Quiz'
+        event_id:
+          type: string
+          format: uuid
+          description: The audit event ID created by this command
+        message:
+          type: string
+          example: "Question added successfully"
+
+    AuditEvent:
+      type: object
+      required:
+        - id
+        - quiz_id
+        - timestamp
+        - action_type
+        - payload
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique event identifier
+        quiz_id:
+          type: string
+          format: uuid
+          description: Quiz this event belongs to
+        timestamp:
+          type: string
+          format: date-time
+        action_type:
+          type: string
+          example: "ADD_QUESTION"
+          description: Type of action performed
+        payload:
+          type: object
+          additionalProperties: true
+          description: The command payload that was executed
+        snapshot_before:
+          type: object
+          additionalProperties: true
+          description: Quiz state before this event (optional)
+        snapshot_after:
+          type: object
+          additionalProperties: true
+          description: Quiz state after this event (optional)
+
+    Error:
+      type: object
+      required:
+        - error
+        - message
+      properties:
+        error:
+          type: string
+          example: "NOT_FOUND"
+        message:
+          type: string
+          example: "Quiz not found"
+        details:
+          type: object
+          additionalProperties: true
+          description: Additional error context
+
+tags:
+  - name: System
+    description: System health and status endpoints
+  - name: Quizzes
+    description: Quiz CRUD operations
+  - name: Time Travel
+    description: Audit history and rollback functionality
