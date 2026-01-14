@@ -15,7 +15,7 @@ def client() -> TestClient:
 @pytest.mark.integration
 def test_health_check(client: TestClient) -> None:
     """Test health check endpoint returns 200 OK."""
-    response = client.get("/health")
+    response = client.get("/api/health")
 
     assert response.status_code == 200
     data = response.json()
@@ -28,20 +28,20 @@ def test_health_check(client: TestClient) -> None:
 @pytest.mark.integration
 def test_root_endpoint(client: TestClient) -> None:
     """Test root endpoint returns API information."""
-    response = client.get("/")
+    response = client.get("/api")
 
     assert response.status_code == 200
     data = response.json()
 
     assert data["name"] == "QuizBuilder Pro API"
     assert data["version"] == "0.1.0"
-    assert data["docs"] == "/docs"
+    assert data["docs"] == "/api/docs"
 
 
 @pytest.mark.integration
 def test_openapi_docs_available(client: TestClient) -> None:
     """Test that OpenAPI documentation is available."""
-    response = client.get("/openapi.json")
+    response = client.get("/api/openapi.json")
 
     assert response.status_code == 200
     data = response.json()
