@@ -1,88 +1,100 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { BrowserRouter, Routes, Route, useNavigate, useParams } from 'react-router-dom'
+import { Navigation } from './components/Navigation'
+import { QuizList } from './components/QuizList'
+import { QuizEditor } from './components/QuizEditor'
+import { CreateQuizModal } from './components/CreateQuizModal'
+import { useQuizStore } from './store/quizStore'
 
-interface HealthStatus {
-  status: string
-  version: string
-  timestamp: string
+function QuizEditorRoute() {
+  const { quizId } = useParams<{ quizId: string }>()
+  const navigate = useNavigate()
+
+  if (!quizId) {
+    navigate('/')
+    return null
+  }
+
+  return <QuizEditor quizId={quizId} onBack={() => navigate('/')} />
+}
+
+function AppContent() {
+  const [showCreateModal, setShowCreateModal] = useState(false)
+  const navigate = useNavigate()
+  const { importQuiz } = useQuizStore()
+
+  const handleSelectQuiz = (quizId: string) => {
+    navigate(`/quiz/${quizId}`)
+  }
+
+  const handleNavigate = () => {
+    navigate('/')
+  }
+
+  const handleImport = () => {
+    const input = document.createElement('input')
+    input.type = 'file'
+    input.accept = '.json'
+    input.onchange = async (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0]
+      if (!file) return
+
+      try {
+        const text = await file.text()
+        const data = JSON.parse(text)
+        const quiz = await importQuiz(data)
+        navigate(`/quiz/${quiz.id}`)
+      } catch (err) {
+        alert(err instanceof Error ? err.message : 'Invalid quiz file')
+      }
+    }
+    input.click()
+  }
+
+  const handleNewQuiz = () => {
+    setShowCreateModal(true)
+  }
+
+  const handleQuizCreated = (quizId: string) => {
+    setShowCreateModal(false)
+    navigate(`/quiz/${quizId}`)
+  }
+
+  const handleLogoClick = () => {
+    navigate('/')
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <Navigation
+        onNavigate={handleNavigate}
+        onImport={handleImport}
+        onNewQuiz={handleNewQuiz}
+        onLogoClick={handleLogoClick}
+      />
+
+      {/* Add padding-top to account for fixed navigation (h-16 = 64px) */}
+      <main className="pt-16">
+        <Routes>
+          <Route path="/" element={<QuizList onSelectQuiz={handleSelectQuiz} />} />
+          <Route path="/quiz/:quizId" element={<QuizEditorRoute />} />
+        </Routes>
+      </main>
+
+      <CreateQuizModal
+        isOpen={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        onSuccess={handleQuizCreated}
+      />
+    </div>
+  )
 }
 
 function App() {
-  const [health, setHealth] = useState<HealthStatus | null>(null)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    // Fetch health status from backend
-    fetch('/api/health')
-      .then((res) => res.json())
-      .then((data) => setHealth(data))
-      .catch((err) => setError(err.message))
-  }, [])
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
-      <div className="container mx-auto px-4 py-16">
-        <header className="text-center mb-12">
-          <h1 className="text-5xl font-bold text-indigo-900 mb-4">
-            QuizBuilder Pro
-          </h1>
-          <p className="text-xl text-gray-700">
-            AI-Augmented Quiz Creation with Time Travel
-          </p>
-        </header>
-
-        <main className="max-w-2xl mx-auto">
-          <div className="bg-white rounded-lg shadow-xl p-8">
-            <h2 className="text-2xl font-semibold text-gray-800 mb-6">
-              Phase 0: Infrastructure Complete
-            </h2>
-
-            <div className="space-y-4">
-              <div className="border-l-4 border-green-500 pl-4">
-                <h3 className="font-semibold text-gray-700">Backend Status</h3>
-                {health ? (
-                  <div className="mt-2">
-                    <p className="text-sm text-gray-600">
-                      Status: <span className="font-mono text-green-600">{health.status}</span>
-                    </p>
-                    <p className="text-sm text-gray-600">
-                      Version: <span className="font-mono">{health.version}</span>
-                    </p>
-                    <p className="text-sm text-gray-600">
-                      Connected at: <span className="font-mono">{new Date(health.timestamp).toLocaleString()}</span>
-                    </p>
-                  </div>
-                ) : error ? (
-                  <p className="text-sm text-red-600 mt-2">
-                    Error: {error}
-                  </p>
-                ) : (
-                  <p className="text-sm text-gray-600 mt-2">
-                    Connecting...
-                  </p>
-                )}
-              </div>
-
-              <div className="border-l-4 border-blue-500 pl-4">
-                <h3 className="font-semibold text-gray-700">Frontend Status</h3>
-                <p className="text-sm text-gray-600 mt-2">
-                  React + TypeScript + Vite: <span className="font-mono text-green-600">Running</span>
-                </p>
-              </div>
-
-              <div className="border-l-4 border-purple-500 pl-4">
-                <h3 className="font-semibold text-gray-700">Next Steps</h3>
-                <ul className="text-sm text-gray-600 mt-2 space-y-1">
-                  <li>• Phase 1: Manual Quiz Creation</li>
-                  <li>• Phase 2: Time Travel (Undo/Redo)</li>
-                  <li>• Phase 3: AI Co-Pilot</li>
-                  <li>• Phase 4: Advanced AI Features</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </main>
-      </div>
-    </div>
+    <BrowserRouter>
+      <AppContent />
+    </BrowserRouter>
   )
 }
 

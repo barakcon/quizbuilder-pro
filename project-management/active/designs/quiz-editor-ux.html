@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz Editor UX Mock - Three Column Layout</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Custom scrollbar styling */
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 8px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f1f1;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #888;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #555;
+    }
+
+    /* Smooth transitions for collapse/expand - position/size only, no fade */
+    #chatPanel, #chatPanelCollapsed, #questionNav, #questionNavCollapsed {
+      transition: width 0.3s ease-in-out, left 0.3s ease-in-out;
+    }
+
+    #mainContent {
+      transition: margin-left 0.3s ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-gray-100">
+
+  <!-- Top Navigation Bar -->
+  <nav class="fixed top-0 left-0 right-0 h-16 bg-white border-b border-gray-200 flex items-center px-6 z-30">
+    <div class="flex items-center gap-4">
+      <h1 class="text-xl font-bold text-indigo-600">QuizBuilder Pro</h1>
+      <span class="text-gray-400">/</span>
+      <span class="text-gray-600">My Marketing Quiz</span>
+    </div>
+
+    <div class="ml-auto flex gap-3">
+      <!-- Quick Menu Dropdown -->
+      <div class="relative">
+        <button
+          id="quickMenuBtn"
+          class="px-4 py-2.5 text-sm font-medium text-slate-600 bg-slate-50 border border-slate-200 rounded-lg hover:bg-slate-100"
+        >
+          ⋮ Menu
+        </button>
+        <div
+          id="quickMenuDropdown"
+          class="hidden absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-slate-200 py-1 z-50"
+        >
+          <button class="w-full text-left px-4 py-2 hover:bg-slate-50">⏱️ History</button>
+          <button class="w-full text-left px-4 py-2 hover:bg-slate-50">⤓ Export</button>
+          <button class="w-full text-left px-4 py-2 hover:bg-red-50 text-red-700">🗑️ Delete Quiz</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Desktop: Chat Panel (Left) -->
+  <div id="chatPanel" class="hidden lg:block fixed left-0 top-16 bottom-0 w-96 bg-white shadow-xl border-r border-gray-200 z-50">
+    <div class="flex flex-col h-full">
+      <!-- Chat Header -->
+      <div class="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
+        <h3 class="font-semibold text-gray-900">Chat with Sancho</h3>
+        <button id="chatCollapseBtn" class="text-gray-500 hover:text-gray-700 text-xl" title="Collapse">‹</button>
+      </div>
+
+      <!-- Chat Messages -->
+      <div class="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar">
+        <div class="bg-indigo-50 rounded-lg p-3">
+          <div class="text-xs text-indigo-600 font-medium mb-1">Sancho</div>
+          <div class="text-sm text-gray-800">Hello! I'm Sancho, your AI assistant. How can I help you build your quiz today?</div>
+        </div>
+
+        <div class="bg-gray-100 rounded-lg p-3 ml-8">
+          <div class="text-xs text-gray-600 font-medium mb-1">You</div>
+          <div class="text-sm text-gray-800">Can you help me add a question about marketing strategies?</div>
+        </div>
+
+        <div class="bg-indigo-50 rounded-lg p-3">
+          <div class="text-xs text-indigo-600 font-medium mb-1">Sancho</div>
+          <div class="text-sm text-gray-800">Of course! I'll add a multiple-choice question about marketing strategies. What specific aspect would you like to focus on?</div>
+        </div>
+      </div>
+
+      <!-- Chat Input -->
+      <div class="p-4 border-t border-gray-200">
+        <div class="flex gap-2">
+          <input
+            type="text"
+            placeholder="Ask Sancho anything..."
+            class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+          <button class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Desktop: Chat Panel Collapsed (Icon Bar) -->
+  <div id="chatPanelCollapsed" class="hidden fixed left-0 top-16 bottom-0 w-12 bg-gray-800 flex-col items-center gap-4 py-4 z-50">
+    <button
+      id="chatExpandBtn"
+      class="text-white text-2xl hover:scale-110 transition-transform"
+      title="Open Chat"
+    >
+      💬
+    </button>
+  </div>
+
+  <!-- Desktop: Question Navigation (Center-Left) -->
+  <div id="questionNav" class="hidden lg:block fixed top-16 bottom-0 w-64 bg-gray-50 border-r border-gray-200 overflow-y-auto z-40 custom-scrollbar" style="left: 384px;">
+    <div class="p-4">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-semibold text-gray-900">Questions (5)</h3>
+        <button id="navCollapseBtn" class="text-gray-500 hover:text-gray-700 text-xl" title="Collapse">‹</button>
+      </div>
+
+      <div class="space-y-2">
+        <div class="p-3 bg-white rounded-lg border border-indigo-500 shadow-sm cursor-pointer">
+          <div class="text-xs text-indigo-600 font-medium mb-1">Question 1</div>
+          <div class="text-sm text-gray-700 line-clamp-2">What is the primary goal of content marketing?</div>
+        </div>
+
+        <div class="p-3 bg-white rounded-lg border border-gray-200 hover:border-indigo-300 cursor-pointer">
+          <div class="text-xs text-gray-500 font-medium mb-1">Question 2</div>
+          <div class="text-sm text-gray-700 line-clamp-2">Which social media platform is best for B2B marketing?</div>
+        </div>
+
+        <div class="p-3 bg-white rounded-lg border border-gray-200 hover:border-indigo-300 cursor-pointer">
+          <div class="text-xs text-gray-500 font-medium mb-1">Question 3</div>
+          <div class="text-sm text-gray-700 line-clamp-2">What does SEO stand for?</div>
+        </div>
+
+        <div class="p-3 bg-white rounded-lg border border-gray-200 hover:border-indigo-300 cursor-pointer">
+          <div class="text-xs text-gray-500 font-medium mb-1">Question 4</div>
+          <div class="text-sm text-gray-700 line-clamp-2">How do you calculate customer acquisition cost?</div>
+        </div>
+
+        <div class="p-3 bg-white rounded-lg border border-gray-200 hover:border-indigo-300 cursor-pointer">
+          <div class="text-xs text-gray-500 font-medium mb-1">Question 5</div>
+          <div class="text-sm text-gray-700 line-clamp-2">What is A/B testing used for in marketing?</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Desktop: Question Navigation Collapsed (Icon Bar) -->
+  <div id="questionNavCollapsed" class="hidden fixed top-16 bottom-0 w-12 bg-gray-800 flex-col items-center gap-4 py-4 z-40" style="left: 384px;">
+    <button
+      id="navExpandBtn"
+      class="text-white text-2xl hover:scale-110 transition-transform"
+      title="Questions"
+    >
+      📋
+    </button>
+    <div class="text-white text-xs">5</div>
+  </div>
+
+  <!-- Main Content Area -->
+  <div id="mainContent" class="px-8 py-10 transition-all duration-300" style="margin-left: 640px; margin-top: 64px;">
+
+    <!-- Breadcrumb -->
+    <div class="text-sm text-gray-500 mb-4">
+      Home / My Quizzes / My Marketing Quiz
+    </div>
+
+    <!-- Quiz Header -->
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
+      <div class="flex items-start justify-between mb-4">
+        <div>
+          <h1 class="text-2xl font-bold text-gray-900 mb-2">My Marketing Quiz</h1>
+          <p class="text-gray-600">Test your knowledge of digital marketing strategies and best practices</p>
+        </div>
+      </div>
+
+      <div class="flex gap-4 text-sm text-gray-600">
+        <span>📝 5 Questions</span>
+        <span>⏱️ Last edited: 2 hours ago</span>
+        <span>✅ Published</span>
+      </div>
+    </div>
+
+    <!-- Questions List -->
+    <div class="space-y-6">
+
+      <!-- Question 1 -->
+      <div id="question-1" class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <div class="flex items-start justify-between mb-4">
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-semibold text-sm">1</div>
+            <div class="flex-1">
+              <input
+                type="text"
+                value="What is the primary goal of content marketing?"
+                class="text-lg font-semibold text-gray-900 border-b border-transparent hover:border-gray-300 focus:border-indigo-500 w-full outline-none"
+              />
+            </div>
+          </div>
+          <button class="text-red-600 hover:text-red-700 text-sm">Delete</button>
+        </div>
+
+        <div class="ml-11 space-y-3">
+          <div class="flex items-center gap-3">
+            <input type="radio" name="q1" class="w-4 h-4" />
+            <input type="text" value="To directly sell products" class="flex-1 px-3 py-2 border border-gray-300 rounded" />
+            <span class="text-red-600">❌</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <input type="radio" name="q1" class="w-4 h-4" />
+            <input type="text" value="To provide value and build trust with audience" class="flex-1 px-3 py-2 border border-gray-300 rounded" />
+            <span class="text-green-600">✓</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <input type="radio" name="q1" class="w-4 h-4" />
+            <input type="text" value="To increase website traffic only" class="flex-1 px-3 py-2 border border-gray-300 rounded" />
+            <span class="text-red-600">❌</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <input type="radio" name="q1" class="w-4 h-4" />
+            <input type="text" value="To replace traditional advertising" class="flex-1 px-3 py-2 border border-gray-300 rounded" />
+            <span class="text-red-600">❌</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Question 2 -->
+      <div id="question-2" class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <div class="flex items-start justify-between mb-4">
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-semibold text-sm">2</div>
+            <div class="flex-1">
+              <input
+                type="text"
+                value="Which social media platform is best for B2B marketing?"
+                class="text-lg font-semibold text-gray-900 border-b border-transparent hover:border-gray-300 focus:border-indigo-500 w-full outline-none"
+              />
+            </div>
+          </div>
+          <button class="text-red-600 hover:text-red-700 text-sm">Delete</button>
+        </div>
+
+        <div class="ml-11 space-y-3">
+          <div class="flex items-center gap-3">
+            <input type="radio" name="q2" class="w-4 h-4" />
+            <input type="text" value="TikTok" class="flex-1 px-3 py-2 border border-gray-300 rounded" />
+            <span class="text-red-600">❌</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <input type="radio" name="q2" class="w-4 h-4" />
+            <input type="text" value="LinkedIn" class="flex-1 px-3 py-2 border border-gray-300 rounded" />
+            <span class="text-green-600">✓</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <input type="radio" name="q2" class="w-4 h-4" />
+            <input type="text" value="Instagram" class="flex-1 px-3 py-2 border border-gray-300 rounded" />
+            <span class="text-red-600">❌</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <input type="radio" name="q2" class="w-4 h-4" />
+            <input type="text" value="Snapchat" class="flex-1 px-3 py-2 border border-gray-300 rounded" />
+            <span class="text-red-600">❌</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Question 3 -->
+      <div id="question-3" class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <div class="flex items-start justify-between mb-4">
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-semibold text-sm">3</div>
+            <div class="flex-1">
+              <input
+                type="text"
+                value="What does SEO stand for?"
+                class="text-lg font-semibold text-gray-900 border-b border-transparent hover:border-gray-300 focus:border-indigo-500 w-full outline-none"
+              />
+            </div>
+          </div>
+          <button class="text-red-600 hover:text-red-700 text-sm">Delete</button>
+        </div>
+
+        <div class="ml-11 space-y-3">
+          <div class="flex items-center gap-3">
+            <input type="radio" name="q3" class="w-4 h-4" />
+            <input type="text" value="Social Engagement Optimization" class="flex-1 px-3 py-2 border border-gray-300 rounded" />
+            <span class="text-red-600">❌</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <input type="radio" name="q3" class="w-4 h-4" />
+            <input type="text" value="Search Engine Optimization" class="flex-1 px-3 py-2 border border-gray-300 rounded" />
+            <span class="text-green-600">✓</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <input type="radio" name="q3" class="w-4 h-4" />
+            <input type="text" value="Sales Enhancement Operations" class="flex-1 px-3 py-2 border border-gray-300 rounded" />
+            <span class="text-red-600">❌</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <input type="radio" name="q3" class="w-4 h-4" />
+            <input type="text" value="System Error Override" class="flex-1 px-3 py-2 border border-gray-300 rounded" />
+            <span class="text-red-600">❌</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add Question Button -->
+      <button class="w-full py-4 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 hover:border-indigo-400 hover:text-indigo-600 transition-colors">
+        + Add Question
+      </button>
+
+    </div>
+  </div>
+
+  <!-- Mobile: Floating Action Buttons -->
+  <div class="lg:hidden fixed bottom-4 right-4 flex flex-col gap-2 z-50">
+    <button
+      id="mobileChatBtn"
+      class="w-12 h-12 rounded-full bg-indigo-600 text-white shadow-lg flex items-center justify-center text-xl hover:bg-indigo-700"
+    >
+      💬
+    </button>
+    <button
+      id="mobileNavBtn"
+      class="w-12 h-12 rounded-full bg-purple-600 text-white shadow-lg flex items-center justify-center text-xl hover:bg-purple-700"
+    >
+      📋
+    </button>
+  </div>
+
+  <!-- Mobile: Chat Overlay -->
+  <div id="mobileChatOverlay" class="hidden lg:hidden fixed inset-0 bg-black/50 z-50">
+    <div class="fixed left-0 right-0 top-16 bottom-0 bg-white">
+      <div class="flex flex-col h-full">
+        <div class="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
+          <h3 class="font-semibold text-gray-900">Chat with Sancho</h3>
+          <button id="mobileChatClose" class="text-gray-500 hover:text-gray-700 text-2xl">×</button>
+        </div>
+        <div class="flex-1 overflow-y-auto p-4 space-y-4">
+          <div class="bg-indigo-50 rounded-lg p-3">
+            <div class="text-xs text-indigo-600 font-medium mb-1">Sancho</div>
+            <div class="text-sm text-gray-800">Hello! I'm Sancho. How can I help you?</div>
+          </div>
+        </div>
+        <div class="p-4 border-t border-gray-200">
+          <div class="flex gap-2">
+            <input type="text" placeholder="Ask Sancho..." class="flex-1 px-3 py-2 border border-gray-300 rounded-lg" />
+            <button class="px-4 py-2 bg-indigo-600 text-white rounded-lg">Send</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile: Nav Overlay -->
+  <div id="mobileNavOverlay" class="hidden lg:hidden fixed inset-0 bg-black/50 z-50">
+    <div class="fixed left-0 right-0 top-16 bottom-0 bg-white overflow-y-auto">
+      <div class="p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-semibold text-gray-900">Questions (5)</h3>
+          <button id="mobileNavClose" class="text-gray-500 hover:text-gray-700 text-2xl">×</button>
+        </div>
+        <div class="space-y-2">
+          <div class="p-3 bg-white rounded-lg border border-indigo-500 shadow-sm">
+            <div class="text-xs text-indigo-600 font-medium mb-1">Question 1</div>
+            <div class="text-sm text-gray-700">What is the primary goal of content marketing?</div>
+          </div>
+          <div class="p-3 bg-white rounded-lg border border-gray-200">
+            <div class="text-xs text-gray-500 font-medium mb-1">Question 2</div>
+            <div class="text-sm text-gray-700">Which social media platform is best for B2B marketing?</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // State management
+    let chatCollapsed = false;
+    let navCollapsed = false;
+
+    // Elements
+    const chatPanel = document.getElementById('chatPanel');
+    const chatPanelCollapsed = document.getElementById('chatPanelCollapsed');
+    const questionNav = document.getElementById('questionNav');
+    const questionNavCollapsed = document.getElementById('questionNavCollapsed');
+    const mainContent = document.getElementById('mainContent');
+
+    // Quick Menu
+    const quickMenuBtn = document.getElementById('quickMenuBtn');
+    const quickMenuDropdown = document.getElementById('quickMenuDropdown');
+
+    quickMenuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      quickMenuDropdown.classList.toggle('hidden');
+    });
+
+    document.addEventListener('click', () => {
+      quickMenuDropdown.classList.add('hidden');
+    });
+
+    // Chat collapse/expand - simple state toggle, CSS handles transitions
+    document.getElementById('chatCollapseBtn').addEventListener('click', () => {
+      chatCollapsed = true;
+      updateLayout();
+    });
+
+    document.getElementById('chatExpandBtn').addEventListener('click', () => {
+      chatCollapsed = false;
+      updateLayout();
+    });
+
+    // Nav collapse/expand - simple state toggle, CSS handles transitions
+    document.getElementById('navCollapseBtn').addEventListener('click', () => {
+      navCollapsed = true;
+      updateLayout();
+    });
+
+    document.getElementById('navExpandBtn').addEventListener('click', () => {
+      navCollapsed = false;
+      updateLayout();
+    });
+
+    // Mobile overlays
+    document.getElementById('mobileChatBtn').addEventListener('click', () => {
+      document.getElementById('mobileChatOverlay').classList.remove('hidden');
+    });
+
+    document.getElementById('mobileChatClose').addEventListener('click', () => {
+      document.getElementById('mobileChatOverlay').classList.add('hidden');
+    });
+
+    document.getElementById('mobileNavBtn').addEventListener('click', () => {
+      document.getElementById('mobileNavOverlay').classList.remove('hidden');
+    });
+
+    document.getElementById('mobileNavClose').addEventListener('click', () => {
+      document.getElementById('mobileNavOverlay').classList.add('hidden');
+    });
+
+    // Update layout based on collapse state - simple and smooth
+    function updateLayout() {
+      const chatWidth = chatCollapsed ? 48 : 384;
+      const navWidth = navCollapsed ? 48 : 256;
+      const totalOffset = chatWidth + navWidth;
+
+      // Toggle chat panel visibility - CSS transitions handle the smoothness
+      if (chatCollapsed) {
+        chatPanel.style.display = 'none';
+        chatPanelCollapsed.style.display = 'flex';
+      } else {
+        chatPanel.style.display = 'block';
+        chatPanelCollapsed.style.display = 'none';
+      }
+
+      // Toggle nav panel visibility and update position
+      if (navCollapsed) {
+        questionNav.style.display = 'none';
+        questionNavCollapsed.style.display = 'flex';
+        questionNavCollapsed.style.left = chatWidth + 'px';
+      } else {
+        questionNav.style.display = 'block';
+        questionNavCollapsed.style.display = 'none';
+        questionNav.style.left = chatWidth + 'px';
+      }
+
+      // Update main content margin (smooth transition via CSS)
+      mainContent.style.marginLeft = totalOffset + 'px';
+    }
+
+    // Initialize layout
+    updateLayout();
+
+    // Responsive handling
+    function handleResize() {
+      if (window.innerWidth < 1024) {
+        // Mobile view - reset to full width
+        mainContent.style.marginLeft = '0';
+      } else {
+        // Desktop view - apply collapse state
+        updateLayout();
+      }
+    }
+
+    window.addEventListener('resize', handleResize);
+    handleResize();
+  </script>
+
+</body>
+</html>

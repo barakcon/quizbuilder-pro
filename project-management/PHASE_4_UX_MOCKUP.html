@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phase 4 UX Mockup - Quiz Editor with AI Chat & Navigation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: #f9fafb;
+            color: #1f2937;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .menu-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #6b7280;
+        }
+
+        .quiz-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .icon-btn {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            color: #4b5563;
+            transition: all 0.2s;
+        }
+
+        .icon-btn:hover {
+            background: #f9fafb;
+            border-color: #6366f1;
+            color: #6366f1;
+        }
+
+        .icon-btn.active {
+            background: #eef2ff;
+            border-color: #6366f1;
+            color: #6366f1;
+        }
+
+        /* Main Layout - Three Panels */
+        .main-container {
+            display: flex;
+            height: calc(100vh - 65px);
+        }
+
+        /* Chat Panel (Left) */
+        .chat-panel {
+            width: 350px;
+            background: white;
+            border-right: 1px solid #e5e7eb;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            padding: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+            background: #f9fafb;
+        }
+
+        .chat-header h3 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .message {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .message-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+
+        .message-bubble {
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            max-width: 85%;
+            font-size: 0.875rem;
+        }
+
+        .message.user .message-bubble {
+            background: #6366f1;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 0.25rem;
+        }
+
+        .message.ai .message-bubble {
+            background: #f3f4f6;
+            color: #1f2937;
+            align-self: flex-start;
+            border-bottom-left-radius: 0.25rem;
+        }
+
+        .message.ai .message-header {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .ai-icon {
+            font-size: 1rem;
+        }
+
+        .chat-input-container {
+            padding: 1rem;
+            border-top: 1px solid #e5e7eb;
+            background: white;
+        }
+
+        .chat-input-wrapper {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 0.75rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .chat-input:focus {
+            border-color: #6366f1;
+        }
+
+        .send-btn {
+            background: #6366f1;
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1.25rem;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.875rem;
+            transition: background 0.2s;
+        }
+
+        .send-btn:hover {
+            background: #4f46e5;
+        }
+
+        .chat-footer {
+            padding: 0.75rem 1rem;
+            background: #f9fafb;
+            border-top: 1px solid #e5e7eb;
+            font-size: 0.75rem;
+            color: #6b7280;
+            text-align: center;
+        }
+
+        /* Question Navigation Panel (Middle) */
+        .question-nav-panel {
+            width: 240px;
+            background: #fafafa;
+            border-right: 1px solid #e5e7eb;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .nav-header {
+            padding: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+            background: white;
+        }
+
+        .nav-header h3 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .question-nav-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0.5rem;
+        }
+
+        .nav-item {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .nav-item:hover {
+            border-color: #6366f1;
+            background: #f9fafb;
+        }
+
+        .nav-item.active {
+            border-color: #6366f1;
+            background: #eef2ff;
+        }
+
+        .nav-item.ai-modified {
+            /* No visual difference - AI indicator is subtle */
+        }
+
+        /* Highlight animation when question is added/modified */
+        .nav-item.just-changed {
+            animation: highlightPulse 1.5s ease-out;
+        }
+
+        @keyframes highlightPulse {
+            0% {
+                background: #fef3c7;
+                border-color: #fbbf24;
+                transform: scale(1.02);
+            }
+            50% {
+                background: #fef3c7;
+                border-color: #fbbf24;
+            }
+            100% {
+                background: white;
+                border-color: #e5e7eb;
+                transform: scale(1);
+            }
+        }
+
+        .nav-item-content {
+            flex: 1;
+        }
+
+        .nav-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.25rem;
+        }
+
+        .nav-item-number {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #6366f1;
+        }
+
+        .nav-item-ai-badge {
+            color: #9ca3af;
+            font-size: 0.75rem;
+            cursor: help;
+            opacity: 0.6;
+            transition: opacity 0.2s;
+        }
+
+        .nav-item-ai-badge:hover {
+            opacity: 1;
+        }
+
+        .nav-item-text {
+            font-size: 0.813rem;
+            color: #4b5563;
+            line-height: 1.4;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        /* Quiz Editor (Right) */
+        .quiz-editor {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2rem;
+        }
+
+        .quiz-header-section {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .quiz-title-input {
+            font-size: 1.5rem;
+            font-weight: 600;
+            border: none;
+            outline: none;
+            width: 100%;
+            padding: 0.5rem;
+            margin: -0.5rem;
+            border-radius: 0.25rem;
+        }
+
+        .quiz-title-input:hover {
+            background: #f9fafb;
+        }
+
+        .quiz-title-input:focus {
+            background: #f0f9ff;
+        }
+
+        .question-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.2s;
+            scroll-margin-top: 1rem;
+        }
+
+        .question-card:hover {
+            border-color: #c7d2fe;
+            box-shadow: 0 1px 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .question-card.ai-modified {
+            /* No visual difference - AI indicator is subtle */
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+
+        .question-number {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #6366f1;
+        }
+
+        .ai-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            color: #9ca3af;
+            font-size: 0.75rem;
+            cursor: help;
+            opacity: 0.6;
+            transition: opacity 0.2s;
+            position: relative;
+        }
+
+        .ai-badge:hover {
+            opacity: 1;
+        }
+
+        .ai-badge:hover::after {
+            content: attr(title);
+            position: absolute;
+            left: 50%;
+            bottom: 100%;
+            transform: translateX(-50%);
+            padding: 0.5rem 0.75rem;
+            background: #1f2937;
+            color: white;
+            border-radius: 0.375rem;
+            font-size: 0.75rem;
+            white-space: nowrap;
+            margin-bottom: 0.5rem;
+            z-index: 10;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .ai-badge:hover::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            bottom: 100%;
+            transform: translateX(-50%);
+            border: 6px solid transparent;
+            border-top-color: #1f2937;
+            margin-bottom: -6px;
+            z-index: 10;
+        }
+
+        .question-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            background: none;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.375rem;
+            padding: 0.25rem 0.5rem;
+            cursor: pointer;
+            font-size: 0.75rem;
+            color: #6b7280;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover {
+            background: #f9fafb;
+            border-color: #6366f1;
+            color: #6366f1;
+        }
+
+        .question-text-input {
+            width: 100%;
+            border: none;
+            outline: none;
+            font-size: 1rem;
+            padding: 0.5rem;
+            margin: -0.5rem -0.5rem 0.5rem;
+            border-radius: 0.25rem;
+        }
+
+        .question-text-input:hover {
+            background: #f9fafb;
+        }
+
+        .question-text-input:focus {
+            background: #f0f9ff;
+        }
+
+        .answers-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .answer-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+            transition: all 0.2s;
+        }
+
+        .answer-item:hover {
+            background: #f9fafb;
+        }
+
+        .answer-item.correct {
+            background: #f0fdf4;
+            border-color: #86efac;
+        }
+
+        .answer-radio {
+            width: 1.25rem;
+            height: 1.25rem;
+            accent-color: #10b981;
+        }
+
+        .answer-text {
+            flex: 1;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 0.875rem;
+        }
+
+        .explanation-section {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .explanation-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .explanation-text {
+            width: 100%;
+            border: none;
+            outline: none;
+            font-size: 0.875rem;
+            padding: 0.5rem;
+            margin: -0.5rem;
+            border-radius: 0.25rem;
+            color: #6b7280;
+            line-height: 1.5;
+        }
+
+        .explanation-text:hover {
+            background: #f9fafb;
+        }
+
+        .explanation-text:focus {
+            background: #f0f9ff;
+        }
+
+        .add-question-btn {
+            width: 100%;
+            background: white;
+            border: 2px dashed #e5e7eb;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+            color: #6b7280;
+            transition: all 0.2s;
+        }
+
+        .add-question-btn:hover {
+            border-color: #6366f1;
+            color: #6366f1;
+            background: #f9fafb;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: #1f2937;
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.875rem;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .toast-icon {
+            font-size: 1.25rem;
+        }
+
+        /* Scrollbar Styling */
+        .chat-messages::-webkit-scrollbar,
+        .question-nav-list::-webkit-scrollbar,
+        .quiz-editor::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track,
+        .question-nav-list::-webkit-scrollbar-track,
+        .quiz-editor::-webkit-scrollbar-track {
+            background: #f9fafb;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb,
+        .question-nav-list::-webkit-scrollbar-thumb,
+        .quiz-editor::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 4px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb:hover,
+        .question-nav-list::-webkit-scrollbar-thumb:hover,
+        .quiz-editor::-webkit-scrollbar-thumb:hover {
+            background: #9ca3af;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-left">
+            <button class="menu-btn">☰</button>
+            <div class="quiz-title">Python Fundamentals Quiz</div>
+        </div>
+        <div class="header-actions">
+            <button class="icon-btn active">
+                💬 Chat
+            </button>
+            <button class="icon-btn">
+                📜 History
+            </button>
+            <button class="icon-btn">
+                🔙 Back
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Container - Three Panels -->
+    <div class="main-container">
+        <!-- Chat Panel (Left) -->
+        <div class="chat-panel">
+            <div class="chat-header">
+                <h3>Sancho</h3>
+            </div>
+
+            <div class="chat-messages">
+                <div class="message user">
+                    <div class="message-header">You • 2 min ago</div>
+                    <div class="message-bubble">
+                        Add 3 more questions about Python decorators
+                    </div>
+                </div>
+
+                <div class="message ai">
+                    <div class="message-header">
+                        <span class="ai-icon">🤖</span> Sancho • 2 min ago
+                    </div>
+                    <div class="message-bubble">
+                        I've added 3 questions about Python decorators. The new questions cover basic decorator syntax, practical use cases, and function wrapping concepts.
+                    </div>
+                </div>
+
+                <div class="message user">
+                    <div class="message-header">You • 1 min ago</div>
+                    <div class="message-bubble">
+                        Make question 3 more challenging
+                    </div>
+                </div>
+
+                <div class="message ai">
+                    <div class="message-header">
+                        <span class="ai-icon">🤖</span> Sancho • Just now
+                    </div>
+                    <div class="message-bubble">
+                        I've updated question 3 to be more challenging. It now asks about the time complexity of list operations and requires understanding of Python's internal implementation.
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-input-container">
+                <div class="chat-input-wrapper">
+                    <input
+                        type="text"
+                        class="chat-input"
+                        placeholder="Ask Sancho to modify your quiz..."
+                    />
+                    <button class="send-btn">Send</button>
+                </div>
+            </div>
+
+            <div class="chat-footer">
+                5 prompts • 3.2K tokens • ~$0.06
+            </div>
+        </div>
+
+        <!-- Question Navigation Panel (Middle) -->
+        <div class="question-nav-panel">
+            <div class="nav-header">
+                <h3>Questions (8)</h3>
+            </div>
+
+            <div class="question-nav-list">
+                <div class="nav-item active" data-question-id="1">
+                    <div class="nav-item-content">
+                        <div class="nav-item-header">
+                            <span class="nav-item-number">Question 1</span>
+                        </div>
+                        <div class="nav-item-text">
+                            What is a list in Python?
+                        </div>
+                    </div>
+                </div>
+
+                <div class="nav-item" data-question-id="2">
+                    <div class="nav-item-content">
+                        <div class="nav-item-header">
+                            <span class="nav-item-number">Question 2</span>
+                        </div>
+                        <div class="nav-item-text">
+                            What is the difference between a tuple and a list?
+                        </div>
+                    </div>
+                </div>
+
+                <div class="nav-item ai-modified just-changed" data-question-id="3">
+                    <div class="nav-item-content">
+                        <div class="nav-item-header">
+                            <span class="nav-item-number">Question 3</span>
+                            <span class="nav-item-ai-badge" title="Generated by AI">ℹ️</span>
+                        </div>
+                        <div class="nav-item-text">
+                            What is the time complexity of the sort() method on a Python list?
+                        </div>
+                    </div>
+                </div>
+
+                <div class="nav-item" data-question-id="4">
+                    <div class="nav-item-content">
+                        <div class="nav-item-header">
+                            <span class="nav-item-number">Question 4</span>
+                        </div>
+                        <div class="nav-item-text">
+                            How do you create a dictionary in Python?
+                        </div>
+                    </div>
+                </div>
+
+                <div class="nav-item ai-modified" data-question-id="5">
+                    <div class="nav-item-content">
+                        <div class="nav-item-header">
+                            <span class="nav-item-number">Question 5</span>
+                            <span class="nav-item-ai-badge" title="Generated by AI">ℹ️</span>
+                        </div>
+                        <div class="nav-item-text">
+                            What is a decorator in Python?
+                        </div>
+                    </div>
+                </div>
+
+                <div class="nav-item ai-modified" data-question-id="6">
+                    <div class="nav-item-content">
+                        <div class="nav-item-header">
+                            <span class="nav-item-number">Question 6</span>
+                            <span class="nav-item-ai-badge" title="Generated by AI">ℹ️</span>
+                        </div>
+                        <div class="nav-item-text">
+                            How do you use decorators to add functionality to functions?
+                        </div>
+                    </div>
+                </div>
+
+                <div class="nav-item ai-modified" data-question-id="7">
+                    <div class="nav-item-content">
+                        <div class="nav-item-header">
+                            <span class="nav-item-number">Question 7</span>
+                            <span class="nav-item-ai-badge" title="Generated by AI">ℹ️</span>
+                        </div>
+                        <div class="nav-item-text">
+                            What is the purpose of @wraps decorator?
+                        </div>
+                    </div>
+                </div>
+
+                <div class="nav-item" data-question-id="8">
+                    <div class="nav-item-content">
+                        <div class="nav-item-header">
+                            <span class="nav-item-number">Question 8</span>
+                        </div>
+                        <div class="nav-item-text">
+                            What are lambda functions in Python?
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz Editor (Right) -->
+        <div class="quiz-editor">
+            <!-- Quiz Title Section -->
+            <div class="quiz-header-section">
+                <input
+                    type="text"
+                    class="quiz-title-input"
+                    value="Python Fundamentals Quiz"
+                />
+            </div>
+
+            <!-- Question 1 (Regular) -->
+            <div class="question-card" id="q1">
+                <div class="question-header">
+                    <div class="question-number">Question 1</div>
+                    <div class="question-actions">
+                        <button class="action-btn">Edit</button>
+                        <button class="action-btn">Delete</button>
+                    </div>
+                </div>
+
+                <input
+                    type="text"
+                    class="question-text-input"
+                    value="What is a list in Python?"
+                />
+
+                <div class="answers-list">
+                    <div class="answer-item correct">
+                        <input type="radio" class="answer-radio" name="q1" checked />
+                        <input type="text" class="answer-text" value="An ordered, mutable collection of items" />
+                    </div>
+                    <div class="answer-item">
+                        <input type="radio" class="answer-radio" name="q1" />
+                        <input type="text" class="answer-text" value="A function that returns values" />
+                    </div>
+                    <div class="answer-item">
+                        <input type="radio" class="answer-radio" name="q1" />
+                        <input type="text" class="answer-text" value="A data type for storing single values" />
+                    </div>
+                    <div class="answer-item">
+                        <input type="radio" class="answer-radio" name="q1" />
+                        <input type="text" class="answer-text" value="A Python module for collections" />
+                    </div>
+                </div>
+
+                <div class="explanation-section">
+                    <div class="explanation-label">Explanation</div>
+                    <input
+                        type="text"
+                        class="explanation-text"
+                        value="Lists in Python are ordered collections that can contain items of different types and can be modified after creation."
+                    />
+                </div>
+            </div>
+
+            <!-- Question 2 (Regular) -->
+            <div class="question-card" id="q2">
+                <div class="question-header">
+                    <div class="question-number">Question 2</div>
+                    <div class="question-actions">
+                        <button class="action-btn">Edit</button>
+                        <button class="action-btn">Delete</button>
+                    </div>
+                </div>
+
+                <input
+                    type="text"
+                    class="question-text-input"
+                    value="What is the difference between a tuple and a list?"
+                />
+
+                <div class="answers-list">
+                    <div class="answer-item correct">
+                        <input type="radio" class="answer-radio" name="q2" checked />
+                        <input type="text" class="answer-text" value="Tuples are immutable, lists are mutable" />
+                    </div>
+                    <div class="answer-item">
+                        <input type="radio" class="answer-radio" name="q2" />
+                        <input type="text" class="answer-text" value="Tuples are faster, lists are slower" />
+                    </div>
+                    <div class="answer-item">
+                        <input type="radio" class="answer-radio" name="q2" />
+                        <input type="text" class="answer-text" value="Tuples use parentheses, lists use brackets" />
+                    </div>
+                    <div class="answer-item">
+                        <input type="radio" class="answer-radio" name="q2" />
+                        <input type="text" class="answer-text" value="No difference, they're the same" />
+                    </div>
+                </div>
+
+                <div class="explanation-section">
+                    <div class="explanation-label">Explanation</div>
+                    <input
+                        type="text"
+                        class="explanation-text"
+                        value="The key difference is immutability - tuples cannot be changed after creation, while lists can be modified."
+                    />
+                </div>
+            </div>
+
+            <!-- Question 3 (AI Modified) -->
+            <div class="question-card ai-modified" id="q3">
+                <div class="question-header">
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <div class="question-number">Question 3</div>
+                        <span class="ai-badge" title="Generated by AI">ℹ️</span>
+                    </div>
+                    <div class="question-actions">
+                        <button class="action-btn">Edit</button>
+                        <button class="action-btn">Delete</button>
+                    </div>
+                </div>
+
+                <input
+                    type="text"
+                    class="question-text-input"
+                    value="What is the time complexity of the sort() method on a Python list?"
+                />
+
+                <div class="answers-list">
+                    <div class="answer-item correct">
+                        <input type="radio" class="answer-radio" name="q3" checked />
+                        <input type="text" class="answer-text" value="O(n log n) - uses Timsort algorithm" />
+                    </div>
+                    <div class="answer-item">
+                        <input type="radio" class="answer-radio" name="q3" />
+                        <input type="text" class="answer-text" value="O(n) - linear time" />
+                    </div>
+                    <div class="answer-item">
+                        <input type="radio" class="answer-radio" name="q3" />
+                        <input type="text" class="answer-text" value="O(n²) - quadratic time" />
+                    </div>
+                    <div class="answer-item">
+                        <input type="radio" class="answer-radio" name="q3" />
+                        <input type="text" class="answer-text" value="O(1) - constant time" />
+                    </div>
+                </div>
+
+                <div class="explanation-section">
+                    <div class="explanation-label">Explanation</div>
+                    <input
+                        type="text"
+                        class="explanation-text"
+                        value="Python's sort() uses Timsort, a hybrid sorting algorithm with O(n log n) worst-case time complexity. It's optimized for real-world data."
+                    />
+                </div>
+            </div>
+
+            <!-- Add Question Button -->
+            <button class="add-question-btn">
+                + Add Question
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Notification (example) -->
+    <div class="toast">
+        <span class="toast-icon">✅</span>
+        <span>Sancho updated question 3</span>
+    </div>
+
+    <script>
+        // Smooth scrolling to questions when clicking nav items
+        document.querySelectorAll('.nav-item').forEach((item, index) => {
+            item.addEventListener('click', (e) => {
+                // Remove active class from all items
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                // Add active class to clicked item
+                item.classList.add('active');
+
+                // Scroll to corresponding question
+                const questionId = `q${index + 1}`;
+                const questionCard = document.getElementById(questionId);
+                if (questionCard) {
+                    questionCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Example: Highlight Question 3 (already has just-changed class in HTML)
+        // This shows what happens when AI modifies a question
+        setTimeout(() => {
+            const q3 = document.querySelector('[data-question-id="3"]');
+            if (q3) {
+                // Remove the class after animation completes
+                setTimeout(() => {
+                    q3.classList.remove('just-changed');
+                }, 1500);
+            }
+        }, 100);
+    </script>
+</body>
+</html>

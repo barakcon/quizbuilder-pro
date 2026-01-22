@@ -14,7 +14,6 @@ export interface HealthResponse {
 export interface Quiz {
   id: string
   title: string
-  theme?: string
   created_at: string
   updated_at: string
   questions: Question[]
@@ -42,11 +41,9 @@ export interface Answer {
 
 export interface CreateQuizRequest {
   title: string
-  theme?: string
 }
 
 export interface Command {
-  action: 'update_title' | 'update_theme' | 'add_question' | 'update_question' | 'delete_question' | 'reorder_questions'
   payload: Record<string, unknown>
 }
 
@@ -57,6 +54,44 @@ export interface CommandResponse {
   message?: string
 }
 
+export interface QuizSnapshot {
+  id: string
+  title: string
+  created_at: string
+  updated_at: string
+  questions: Question[]
+}
+
+export interface AuditLogEntry {
+  event_id: string
+  quiz_id: string
+  timestamp: string
+  action: string
+  user_type: string
+  payload: Record<string, unknown>
+  snapshot_before: QuizSnapshot
+  snapshot_after: QuizSnapshot
+  message: string | null
+}
+
+export interface AuditLogResponse {
+  quiz_id: string
+  total_events: number
+  events: AuditLogEntry[]
+}
+
+export interface RollbackRequest {
+  event_id: string
+}
+
+export interface RollbackResponse {
+  success: boolean
+  quiz: Quiz
+  rolled_back_to: string
+  message: string
+}
+
+// Legacy type (can be removed in Phase 4)
 export interface AuditEvent {
   id: string
   quiz_id: string
@@ -71,4 +106,51 @@ export interface ApiError {
   error: string
   message: string
   details?: Record<string, unknown>
+}
+
+export interface ChatMessage {
+  id: string
+  quiz_id: string
+  role: 'user' | 'assistant'
+  content: string
+  timestamp: string
+  tokens_used?: number
+  isError?: boolean
+}
+
+export interface ChatRequest {
+  message: string
+}
+
+export interface GenerateQuizRequest {
+  prompt: string
+}
+
+export interface ChatResponse {
+  message: string
+  quiz: Quiz | null
+  tokens_used: number
+  cost_usd: number
+  status: 'success' | 'partial' | 'error'
+  errors: string[]
+}
+
+export interface GenerateQuizResponse {
+  quiz: Quiz
+  tokens_used: number
+  cost_usd: number
+  status: 'success' | 'error'
+  errors: string[]
+}
+
+export interface ChatHistoryResponse {
+  quiz_id: string
+  messages: ChatMessage[]
+  total_prompts: number
+}
+
+export interface UsageStats {
+  total_prompts: number
+  total_tokens: number
+  total_cost_usd: number
 }
