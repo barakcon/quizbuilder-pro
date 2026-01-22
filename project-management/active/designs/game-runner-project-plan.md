@@ -1313,10 +1313,4 @@ cd /path/to/quizrunner-pro
 
 ---
 
-## License
-
-MIT (same as QuizBuilder Pro)
-
----
-
 **Status:** Design Complete - Ready for Phase 0 implementation pending approval ✅
