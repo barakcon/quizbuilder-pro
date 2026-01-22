@@ -79,3 +79,24 @@ dist-ssr/
 # Logs
 logs
 *.log
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Data and storage
+data/
+storage/
+quizzes/
+*.json.bak
+
+# Claude local settings
+.claude/settings.local.json
+
+# OS-specific
+Thumbs.db
+
+# Coverage
+coverage.xml
+.coverage.*
